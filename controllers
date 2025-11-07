@@ -1,0 +1,176 @@
+const db = require("../config/db");
+
+const getStudent=async(req,res)=>{
+    try {
+        const [datas]=await db.query('select * from student')
+        if (datas.length === 0) {
+            return res.status(404).send({
+                success:false,
+                message:'No Data Found'
+            })
+        }
+        res.status(200).send({
+            success:true,
+            message:"Data Are Found",
+            data:datas
+        })
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).send({
+            success:false,
+            message:'Some Error Occur in getStudnet',
+            error
+        })
+        
+    }
+}
+
+const getStudentById=async(req,res)=>{
+
+    try {
+      const studentId=req.params.id
+    if(!studentId)
+    {
+        return res.status(400).send({
+            success:false,
+            message:'Student ID is required'
+        })
+    }
+
+        const [datas]=await db.query('select * from student where id=?',[studentId])
+    if(datas.length ===0)
+    {
+        return   res.status(404).send({
+                success:false,
+                message:'No Data Found'
+            })
+    }
+    res.status(200).send({
+        success:true,
+        message:'Student Found',
+        data:datas[0]
+    })
+    } catch (error) {
+        console.log(error);
+        res.status(500).send({
+            success:false,
+            message:'Some Error Occur in getStudnet',
+            error
+        })
+    }
+    
+
+    res.status(200)
+}
+
+ 
+const createStudent = async (req, res) => {
+  try {
+    const { name, roll, fess, medium } = req.body;
+
+    if (!name || !roll || !fess || !medium) {
+      return res.status(400).send({
+        success: false,
+        message: 'Please fill all details'
+      });
+    }
+
+    const [result] = await db.query(
+      'INSERT INTO student (name, roll, fess, medium) VALUES (?, ?, ?, ?)',
+      [name, roll, fess, medium]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(500).send({
+        success: false,
+        message: 'Failed to insert student'
+      });
+    }
+
+    res.status(201).send({
+      success: true,
+      message: 'Student inserted successfully!',
+      studentId: result.insertId
+    });
+
+  } catch (error) {
+    console.error("DB Error:", error);
+    res.status(500).send({
+      success: false,
+      message: 'Error occurred while creating student',
+      error: error.message
+    });
+  }
+};
+
+const updateStudent=async(req,res)=>{
+    try {
+        const studentId=req.params.id
+        if(!studentId)
+        {
+            return res.status(404).send({
+                success:false,
+                message:'Id is required'
+            })
+        }
+
+        const {name,roll,fess,medium}=req.body
+        if(!name || !roll || !fess || !medium)
+        {
+            return res.send({
+                success:false,
+                message:'Please Fill Deatils'
+            })
+        }
+        const data= await db.query('update student set name=?,roll=?,fess=?,medium=? where id=?',[name,roll,fess,medium,studentId])
+        if(!data)
+        {
+            return res.send({
+                success:false,
+                message:"No Querry Fire"
+            })
+        }
+        res.status(200).send({
+            success:true,
+            message:'update succesffuly'
+        })
+    } catch (error) {
+         console.error("DB Error:", error);
+    res.status(500).send({
+      success: false,
+      message: 'Error occurred while creating student',
+      error: error.message
+    });
+    }
+}
+
+const deleteStudent=async(req,res)=>{
+    try {
+        
+        const studentId=req.params.id;
+      if(!studentId)
+        {
+            return res.status(404).send({
+                success:false,
+                message:'Id is required'
+            })
+        }
+        const data=await db.query('delete from student where id=?',[studentId])
+        res.status(200).send({
+            success:true,
+            message:'Delete Succes'
+        })
+    } catch (error) {
+         console.error("DB Error:", error);
+    res.status(500).send({
+      success: false,
+      message: 'Error occurred while creating student',
+      error: error.message
+    });
+    }
+}
+ 
+
+
+module.exports={getStudent,getStudentById,createStudent,updateStudent,deleteStudent}
